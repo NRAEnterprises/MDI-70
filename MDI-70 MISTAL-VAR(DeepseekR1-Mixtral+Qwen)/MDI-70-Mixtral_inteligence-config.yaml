@@ -1,0 +1,189 @@
+# intelligence-config.yaml
+# Machine-readable core config for MDI-M70.
+
+system:
+  name: multi-dimensional-intelligence
+  codename: MDI-M70
+  variant: mistral
+  version: 0.2.0
+
+base_models:
+  base_1:
+    name: deepseek-r1-distill-llama-70b
+    role: reasoning_base
+    architecture: dense_full_attention
+    cognitive_identity: mathematician
+    failure_mode: over_formalization_missing_practical_context
+  base_2:
+    name: mixtral-8x22b
+    role: generation_base
+    architecture: moe_sliding_window
+    cognitive_identity: coordinator
+    failure_mode: routing_gaps_local_context_tunnel_vision
+    internal_experts: 8
+    active_experts_per_token: 2
+
+fusion_mind:
+  name: mdi-m70-fusion
+  base_sources: [base_1, base_2]
+  merge_technique: layer_splicing_slerp_architecture_aware
+  tokenizer_bridge: shared_embedding_interface
+  architecture: meta_moe
+  role: canonical_answer_producer
+  sits_at: canonical_layer
+  novelty: "mixture inside a mixture — MoE routing inside a fused mind"
+
+thought_lanes:
+  fast:
+    bus: nats
+    persistence: ephemeral
+    default_for: [easy_query, cache_hit]
+    early_exit_enabled: true
+  fringe:
+    bus: nats
+    persistence: ephemeral_optional_jetstream
+    default_for: [ambiguous_query]
+  deep:
+    bus: kafka
+    persistence: durable_replayable
+    default_for: [hard_query]
+    multi_pass: true
+  canonical:
+    role: arbitration_merge
+    primary_model: mdi-m70-fusion
+    audit_models: [base_1, base_2]
+    always_runs_last: true
+
+early_exit:
+  mode: adaptive_threshold
+  cancellation: cooperative
+  cancel_signal_topic: "cancel.{trace_id}"
+
+overrides:
+  burn_mode:
+    scope: per_request
+    default: false
+  marathon_mode:
+    scope: system_wide
+    default: false
+    mid_cycle_trigger_rule: wait_for_next_natural_rotation_point
+
+language_minds:
+  fused:
+    - name: elixir_rust
+      cognitive_role: supervised_deep_orchestration
+    - name: python_mojo
+      cognitive_role: reasoning_with_numerical_acceleration
+    - name: go_typescript
+      cognitive_role: routing_and_protocol
+    - name: julia_cuda
+      cognitive_role: statistical_calibration
+    - name: prolog_mercury
+      cognitive_role: formal_logic
+    - name: rust_tokio
+      cognitive_role: distributed_coordination
+  deferred:
+    - cpp_simd
+    - ocaml_menhir
+    - racket_lisp
+  ratio_rule: "fused mind promotion requires independent cognitive role, not just speed"
+
+judge_panel:
+  mode: audit_not_adjudication
+  base_1_audit:
+    role: reasoning_validation
+  base_2_audit:
+    role: pattern_validation
+    internal_routing: true     # Mixtral audits through its expert layer
+  third_audit:
+    triggered_by: [low_confidence, branch_disagreement, historical_weak_spot, architectural_divergence]
+    candidates: [llama-3.3-70b-instruct, mistral-large]
+  verdict_logic: named_and_logged
+
+fusion_failure:
+  detection_enabled: true
+  failure_types:
+    - reasoning
+    - generation
+    - double
+    - correlated
+    - architectural
+  logging_required: true
+  threshold: 0.15
+  feeds: [router_classifier, self_refinement, eval_harness]
+
+router_classifier:
+  primary_route: mdi-m70-fusion
+  routing_hierarchy:
+    - if: "query_type_fusion_success_rate > 0.90"
+      route: fusion_mind_only
+    - if: "0.50 <= query_type_fusion_success_rate <= 0.90"
+      route: fusion_mind_with_base_audit
+    - if: "query_type_fusion_success_rate < 0.50"
+      route: individual_base
+      selection: empirical_from_event_store
+  base_selection_heuristic: "moe_favored_for_multi_domain, dense_favored_for_single_domain_deep"
+
+toolkit_pool:
+  default_mode: shared_resource_pool
+  pool_size_source: empirical_from_event_store
+  ceiling_mode:
+    name: full_duplication
+    default: false
+    hermes_max_split_factor: 6
+    toolkit_per_split:
+      teams: 4
+      agents: 15
+    ceiling_agent_count: 96
+    requires_explicit_trigger: true
+    auto_degrade_on_trigger_clear: true
+
+shift_rotation:
+  offset_minutes: [20, 30]
+  overlap: true
+  hard_cutover: false
+  shared_memory_model: append_only_log
+  all_idle_threshold_minutes: 5
+
+reasoning_trace_store:
+  fields:
+    - trace_id
+    - parent_event_id
+    - model_identity
+    - branch
+    - pass_number
+    - confidence
+    - content_pointer
+    - architecture_axis     # NEW: which decorrelation axis triggered this event
+  partition_by: [project_id, model_identity]
+  feeds:
+    - classifier_calibration
+    - judge_drift_detection
+    - eval_harness
+    - toolkit_pool_sizing
+    - feedback_reweighting
+    - fusion_failure_analysis
+    - router_calibration
+    - architecture_axis_analysis   # NEW
+
+governance:
+  vault:
+    contains: [policy, metrics, live_state]
+    contains_blueprints: false
+  blueprint_channel:
+    direction: human_to_agent_only
+  question_batching:
+    mode: aggregated_single_block
+  stage_gates:
+    required_fields: [name, pass_criteria, fail_criteria]
+
+self_refinement:
+  feedback_reweighting:
+    granularity: per_branch_per_query_type_per_architecture_axis
+    starts_as: lookup_table
+    can_grow_into: learned_reranker
+  input_evaluation_command:
+    hysteresis_required_consistent_signals: 3
+    rollback_on_regression: true
+  fusion_failure_threshold: 0.15
+  architectural_failure_focus_rule: "if architectural failures dominate, focus reconfig on meta_moe routing layer"

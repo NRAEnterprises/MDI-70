@@ -1,0 +1,65 @@
+# policy.toml
+# Design constraints for MDI-M70. Structural limits only.
+# Not automation-vault policy.
+
+[meta]
+doc_version = "0.2.0"
+source_of_truth_for = "design constraints for MDI-M70"
+human_intent_doc = "ARCHITECTURE.md"
+
+[model_composition]
+base_1 = "deepseek-r1-distill-llama-70b"
+base_1_architecture = "dense_full_attention"
+base_2 = "mixtral-8x22b"
+base_2_architecture = "moe_sliding_window"
+fusion_mind = "mdi-m70-fusion"
+fusion_architecture = "meta_moe"
+merge_technique = "layer_splicing_slerp_architecture_aware"
+tokenizer_bridge = "shared_embedding_interface"
+decorrelation_axes = ["training_data", "training_objective", "architecture"]
+third_base_optional = true
+third_base_candidates = ["llama-3.3-70b-instruct", "mistral-large"]
+
+[language_minds]
+fused_mind_count = 6
+fused_minds = [
+  "elixir_rust",
+  "python_mojo",
+  "go_typescript",
+  "julia_cuda",
+  "prolog_mercury",
+  "rust_tokio",
+]
+deferred = ["cpp_simd", "ocaml_menhir", "racket_lisp"]
+ratio_rule = "fused mind promotion requires independent cognitive role, not just speed"
+
+[judge_panel]
+mode = "audit_not_adjudication"
+panel_size = 2
+third_audit_triggered_by = [
+  "low_confidence",
+  "branch_disagreement",
+  "historical_weak_spot",
+  "architectural_divergence",
+]
+verdict_logic = "named_and_logged"
+
+[fusion_failure]
+detection_enabled = true
+failure_types = ["reasoning", "generation", "double", "correlated", "architectural"]
+logging_required = true
+threshold = 0.15
+feeds = ["router_classifier", "self_refinement", "eval_harness"]
+
+[router]
+routing_hierarchy = [
+  { condition = "fusion_success_rate > 0.90", route = "fusion_mind_only" },
+  { condition = "0.50 <= fusion_success_rate <= 0.90", route = "fusion_with_audit" },
+  { condition = "fusion_success_rate < 0.50", route = "individual_base" },
+]
+base_selection_heuristic = "moe_favored_for_multi_domain_dense_favored_for_single_domain_deep"
+
+[self_refinement.reconfig]
+hysteresis_consistent_signals = 3
+rollback_on_regression = true
+architectural_failure_focus_rule = "if architectural failures dominate, focus reconfig on meta_moe routing layer"

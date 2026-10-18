@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural definitions for MDI-M70 payloads. Sync with ARCHITECTURE.md sections 4, 8, and 10.",
+
+  "definitions": {
+
+    "InputEvaluationCommand": {
+      "type": "object",
+      "required": ["command", "trigger_reason", "hysteresis_count", "issued_at"],
+      "properties": {
+        "command": { "const": "evaluate_and_reconfigure" },
+        "trigger_reason": {
+          "type": "string",
+          "enum": [
+            "consistent_signal",
+            "manual_operator_request",
+            "eval_harness_regression",
+            "fusion_failure_threshold_exceeded",
+            "architectural_failure_dominance"
+          ]
+        },
+        "hysteresis_count": { "type": "integer", "minimum": 1 },
+        "candidate_config_id": { "type": "string" },
+        "rollback_target_config_id": { "type": "string" },
+        "issued_at": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "ReasoningTraceEvent": {
+      "type": "object",
+      "required": ["trace_id", "event_type", "lane_or_actor", "timestamp"],
+      "properties": {
+        "trace_id": { "type": "string" },
+        "parent_event_id": { "type": ["string", "null"] },
+        "event_id": { "type": "string" },
+        "project_id": { "type": "string" },
+        "model_identity": {
+          "type": "string",
+          "enum": ["mdi-m70-fusion", "base_1", "base_2", "base_3_optional"]
+        },
+        "architecture_axis": {
+          "type": ["string", "null"],
+          "enum": ["training_data", "training_objective", "architecture", null],
+          "description": "Which decorrelation axis triggered this event, if any. New for MDI-M70."
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "lane_pass_started",
+            "lane_pass_completed",
+            "lane_cancelled",
+            "fusion_mind_answer",
+            "base_1_audit",
+            "base_2_audit",
+            "third_audit",
+            "fusion_failure_detected",
+            "fusion_failure_resolution",
+            "architectural_divergence_detected",
+            "toolkit_checkout",
+            "toolkit_return",
+            "reconfig_triggered",
+            "reconfig_rolled_back"
+          ]
+        },
+        "lane_or_actor": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "fringe",
+            "deep",
+            "canonical",
+            "audit_panel",
+            "architect",
+            "router",
+            "toolkit_pool",
+            "meta_moe_router"
+          ]
+        },
+        "pass_number": { "type": ["integer", "null"] },
+        "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "content_pointer": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "FusionMindAnswer": {
+      "type": "object",
+      "required": ["trace_id", "model_identity", "content_pointer", "confidence", "timestamp"],
+      "properties": {
+        "trace_id": { "type": "string" },
+        "model_identity": { "const": "mdi-m70-fusion" },
+        "content_pointer": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "meta_moe_routing_path": {
+          "type": ["array", "null"],
+          "items": { "type": "string" },
+          "description": "Which experts the meta-MoE routing engaged for this answer. New for MDI-M70."
+        },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "BaseAudit": {
+      "type": "object",
+      "required": ["trace_id", "base_identity", "verdict", "reasoning_pointer", "timestamp"],
+      "properties": {
+        "trace_id": { "type": "string" },
+        "base_identity": { "enum": ["base_1", "base_2", "base_3_optional"] },
+        "verdict": { "enum": ["accept", "reject", "uncertain"] },
+        "reasoning_pointer": { "type": "string" },
+        "specific_concern": { "type": ["string", "null"] },
+        "internal_routing_divergence": {
+          "type": ["boolean", "null"],
+          "description": "For Mixtral only: did the internal expert routing disagree with the surface verdict?"
+        },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "FusionFailureEvent": {
+      "type": "object",
+      "required": ["trace_id", "failure_type", "base_1_verdict", "base_2_verdict", "timestamp"],
+      "properties": {
+        "trace_id": { "type": "string" },
+        "failure_type": {
+          "enum": ["reasoning", "generation", "double", "correlated", "architectural"]
+        },
+        "base_1_verdict": { "type": "string" },
+        "base_2_verdict": { "type": "string" },
+        "architecture_axis_implicated": {
+          "type": ["string", "null"],
+          "enum": ["training_data", "training_objective", "architecture", null]
+        },
+        "resolution": { "enum": ["accepted", "rejected", "escalated", "pending"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "ToolkitCheckoutRequest": {
+      "type": "object",
+      "required": ["requester", "mode", "project_id"],
+      "properties": {
+        "requester": { "type": "string" },
+        "mode": { "type": "string", "enum": ["shared_pool", "full_duplication_ceiling"] },
+        "project_id": { "type": "string" },
+        "declared_intensity_tier": { "type": ["string", "null"] },
+        "justification": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "full_duplication_ceiling" } } },
+          "then": { "required": ["justification", "declared_intensity_tier"] }
+        }
+      ]
+    }
+  }
+}

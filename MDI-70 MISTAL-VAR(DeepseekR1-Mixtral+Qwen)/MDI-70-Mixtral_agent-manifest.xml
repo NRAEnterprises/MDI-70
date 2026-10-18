@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- agent-manifest.xml
+     Structural declaration of MDI-M70's model composition, fused minds,
+     audit panel, and thought lanes. Mistral variant. -->
+<AgentManifest version="0.2.0" codename="MDI-M70" variant="mistral">
+
+  <ModelComposition>
+    <BaseModels>
+      <Base id="base_1" name="deepseek-r1-distill-llama-70b" architecture="dense_full_attention" role="reasoning_base" cognitiveIdentity="mathematician" />
+      <Base id="base_2" name="mixtral-8x22b" architecture="moe_sliding_window" role="generation_base" cognitiveIdentity="coordinator" internalExperts="8" activeExpertsPerToken="2" />
+      <Base id="base_3_optional" name="tbd" role="third_audit_base" enabled="false" candidates="llama-3.3-70b-instruct,mistral-large" />
+    </BaseModels>
+
+    <FusionMind
+      name="mdi-m70-fusion"
+      baseSources="base_1,base_2"
+      mergeTechnique="layer_splicing_slerp_architecture_aware"
+      tokenizerBridge="shared_embedding_interface"
+      architecture="meta_moe"
+      sitsAt="canonical_layer"
+      novelty="mixture_inside_a_mixture" />
+  </ModelComposition>
+
+  <DecorrelationAxes>
+    <Axis name="training_data" />
+    <Axis name="training_objective" />
+    <Axis name="architecture" />
+  </DecorrelationAxes>
+
+  <LanguageMinds>
+    <FusedMind name="elixir_rust" cognitiveRole="supervised_deep_orchestration" />
+    <FusedMind name="python_mojo" cognitiveRole="reasoning_with_numerical_acceleration" />
+    <FusedMind name="go_typescript" cognitiveRole="routing_and_protocol" />
+    <FusedMind name="julia_cuda" cognitiveRole="statistical_calibration" />
+    <FusedMind name="prolog_mercury" cognitiveRole="formal_logic" />
+    <FusedMind name="rust_tokio" cognitiveRole="distributed_coordination" />
+    <DeferredMind name="cpp_simd" cognitiveRole="signal_processing" />
+    <DeferredMind name="ocaml_menhir" cognitiveRole="grammar_reasoning" />
+    <DeferredMind name="racket_lisp" cognitiveRole="meta_reflection" />
+  </LanguageMinds>
+
+  <ThoughtLanes>
+    <Lane id="fast" bus="nats" persistence="ephemeral" earlyExit="true" />
+    <Lane id="fringe" bus="nats" persistence="ephemeral_optional" earlyExit="false" />
+    <Lane id="deep" bus="kafka" persistence="durable" multiPass="true" earlyExit="false" />
+    <Lane id="canonical" role="arbitration" primaryModel="mdi-m70-fusion" runsLast="true" />
+  </ThoughtLanes>
+
+  <AuditPanel mode="audit_not_adjudication">
+    <Audit base="base_1" role="reasoning_validation" />
+    <Audit base="base_2" role="pattern_validation" internalRouting="true" />
+    <Audit base="base_3_optional" triggeredBy="low_confidence|branch_disagreement|historical_weak_spot|architectural_divergence" />
+    <VerdictLogic mustBeLogged="true" options="accept|reject|uncertain" />
+  </AuditPanel>
+
+  <FusionFailureDetection
+    enabled="true"
+    failureTypes="reasoning|generation|double|correlated|architectural"
+    loggingRequired="true"
+    threshold="0.15"
+    feeds="router_classifier,self_refinement,eval_harness" />
+
+  <Router>
+    <PrimaryRoute>mdi-m70-fusion</PrimaryRoute>
+    <Hierarchy>
+      <Rule condition="fusion_success_rate > 0.90" route="fusion_mind_only" />
+      <Rule condition="0.50 &lt;= fusion_success_rate &lt;= 0.90" route="fusion_with_audit" />
+      <Rule condition="fusion_success_rate &lt; 0.50" route="individual_base" selection="empirical" />
+    </Hierarchy>
+    <BaseSelectionHeuristic>
+      <Rule condition="query_is_multi_domain" favor="base_2" />
+      <Rule condition="query_is_single_domain_deep" favor="base_1" />
+    </BaseSelectionHeuristic>
+  </Router>
+
+  <ShiftRotation offsetMinutesMin="20" offsetMinutesMax="30" overlap="true" hardCutover="false">
+    <SharedMemoryModel type="append_only_log" />
+    <AllIdleThresholdMinutes value="5" />
+  </ShiftRotation>
+
+  <Overrides>
+    <BurnMode scope="per_request" default="false" />
+    <MarathonMode scope="system_wide" default="false" midCycleBehavior="wait_for_next_rotation" />
+  </Overrides>
+
+  <Governance>
+    <Vault containsBlueprints="false" />
+    <BlueprintChannel direction="human_to_agent_only" />
+    <QuestionBatching mode="aggregated_single_block" />
+  </Governance>
+
+</AgentManifest>
