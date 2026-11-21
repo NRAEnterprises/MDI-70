@@ -23,6 +23,15 @@ export interface FusionMindAnswer {
   timestamp: string;
 }
 
+export interface Base1Audit {
+  trace_id: string;
+  base_identity: "base_1";
+  verdict: AuditVerdict;
+  reasoning_pointer: string;
+  specific_concern: string | null;
+  timestamp: string;
+}
+
 export interface Base2Audit {
   trace_id: string;
   base_identity: "base_2";

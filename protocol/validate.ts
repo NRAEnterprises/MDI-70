@@ -2,6 +2,7 @@ import {
   architectureAxes,
   type ArchitectureAxis,
   type AuditVerdict,
+  type Base1Audit,
   type Base2Audit,
   type FailureType,
   type FusionFailureEvent,
@@ -128,6 +129,26 @@ export function validateBase2Audit(value: unknown): Base2Audit {
   }
   requireTimestamp(value.timestamp);
   return value as unknown as Base2Audit;
+}
+
+export function validateBase1Audit(value: unknown): Base1Audit {
+  if (!isRecord(value)) {
+    throw new TypeError("base_1 audit must be an object");
+  }
+  requireNonEmptyString(value.trace_id, "trace_id");
+  if (value.base_identity !== "base_1") {
+    throw new TypeError("base_identity must be base_1");
+  }
+  requireVerdict(value.verdict, "verdict");
+  requireNonEmptyString(value.reasoning_pointer, "reasoning_pointer");
+  if (
+    value.specific_concern !== null &&
+    typeof value.specific_concern !== "string"
+  ) {
+    throw new TypeError("specific_concern must be a string or null");
+  }
+  requireTimestamp(value.timestamp);
+  return value as unknown as Base1Audit;
 }
 
 export function validateFusionFailureEvent(

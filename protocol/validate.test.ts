@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   toSchemaPayload,
+  validateBase1Audit,
   validateBase2Audit,
   validateFusionFailureEvent,
   validateFusionMindAnswer,
@@ -55,6 +56,22 @@ test("base-2 audit requires the internal routing divergence signal", () => {
   );
   const { internal_routing_divergence: _omitted, ...missingSignal } = base2Audit;
   assert.throws(() => validateBase2Audit(missingSignal), /internal_routing_divergence/);
+});
+
+test("base-1 audit validates its reasoning verdict payload", () => {
+  const base1Audit = {
+    trace_id: "trace-1",
+    base_identity: "base_1",
+    verdict: "reject",
+    reasoning_pointer: "memory://trace-1/base-1",
+    specific_concern: "missing supporting evidence",
+    timestamp: "2026-11-21T12:00:00Z",
+  };
+  assert.equal(validateBase1Audit(base1Audit).verdict, "reject");
+  assert.throws(
+    () => validateBase1Audit({ ...base1Audit, verdict: "approve" }),
+    /verdict/,
+  );
 });
 
 test("fusion failure requires architecture axis and serializes to schema field", () => {
