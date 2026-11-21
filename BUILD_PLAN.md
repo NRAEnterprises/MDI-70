@@ -34,14 +34,16 @@ unavailable.
    per-request Burn Mode. Do not publish to NATS or Kafka from this package.
    Implemented in `router/`; verified with `go test ./...` and `go vet ./...`.
 
-3. **Next — Go reconfiguration decision gate.** Implement the three
+3. **Done — Go reconfiguration decision gate.** Implement the three
    consecutive-signal hysteresis gate, emit a proposal rather than changing a
    live configuration, focus a supplied architectural-dominance signal on
    `meta_moe_routing`, and emit a rollback decision on a reported regression.
    Use the design's explicit 15% fusion-failure threshold only where that
    input is available. Do not invent a definition or measurement window for
    “architectural failures dominate”; accept it as an already-classified
-   signal until the design specifies how dominance is measured.
+   signal until the design specifies how dominance is measured. Implemented
+   in `router/reconfiguration.go`; verified with `go test ./...` and
+   `go vet ./...`.
 
 ## Unmade tasks — hand off or wait for required inputs
 
