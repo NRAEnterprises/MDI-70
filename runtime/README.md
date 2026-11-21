@@ -1,9 +1,9 @@
 # MDI-M70 runtime implementation
 
-Implementation follows the language-to-role assignments in the design. The
-router and external payload-protocol slice will use Go and TypeScript,
-respectively. No Python replacement is used for areas assigned to other
-language pairs.
+`BUILD_PLAN.md` is the authoritative build order and progress record for this
+branch. Implementation follows the language-to-role assignments in the
+design: Go for routing and TypeScript for external payload contracts. No
+Python replacement is used for areas assigned to other language pairs.
 
 The local environment has Go and Node.js with native TypeScript type
 stripping. It does not have `tsc`, Mojo, Rust, Elixir, Julia/CUDA, Prolog, or
